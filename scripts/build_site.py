@@ -139,39 +139,63 @@ def workshop_detail(session, key, language):
     value = session[key] if key in session else WORKSHOP_DEFAULTS[key]
     return value[language] if value else ''
 
-def workshops_html(sessions, language, as_of):
-    rows = []
-    for session in sorted(sessions, key=lambda item: item['date']):
-        past = date.fromisoformat(session['date']) < as_of
-        status = ('Past session' if past else 'Upcoming session') if language == 'en' else ('往期讨论' if past else '近期安排')
-        row = f'<section class="workshop-session"><p class="home-eyebrow">{status}</p><h3>{escape(session["title"][language])}</h3>'
-        speaker = session.get('speaker', {}).get(language, '')
-        affiliation = session.get('affiliation', {}).get(language, '')
-        day = date.fromisoformat(session['date'])
-        if language == 'en':
-            when = f'{day:%a}, {day:%b} {day.day}, {day.year}'
-        else:
-            when = f'{day.year} 年 {day.month} 月 {day.day} 日（周{"一二三四五六日"[day.weekday()]}）'
-        labels = ('Speaker', 'Date', 'Time', 'Location') if language == 'en' else ('主讲人', '日期', '时间', '地点')
-        values = (escape(speaker) + (', ' + escape(affiliation) if speaker and affiliation else ''),
-                  f'<time datetime="{session["date"]}">{when}</time>',
-                  escape(workshop_detail(session, 'time', language)),
-                  escape(workshop_detail(session, 'location', language)))
-        row += '<dl class="workshop-details">' + ''.join(f'<dt>{label}</dt><dd>{value}</dd>' for label, value in zip(labels, values) if value) + '</dl>'
-        row += f'<p>{escape(session["summary"][language])}</p>'
-        if session.get('reading'):
-            row += f'<p class="workshop-meta">{escape(session["reading"][language])}</p>'
-        if session.get('registration') and not past:
-            if urlsplit(session['registration']).scheme != 'https':
-                raise ValueError('Registration link must use HTTPS: ' + session['id'])
-            label = 'Register ↗' if language == 'en' else '报名 ↗'
-            row += f'<p><a class="button" href="{escape(session["registration"])}" target="_blank" rel="noopener noreferrer">{label}</a></p>'
-        if session.get('questions'):
-            label = 'Discussion questions' if language == 'en' else '讨论问题'
-            row += '<details><summary>' + label + '</summary><ul>' + ''.join('<li>' + escape(question) + '</li>' for question in session['questions'][language]) + '</ul></details>'
-        rows.append(row + '</section>')
-    heading = 'Fall 2026' if language == 'en' else '2026 年秋季'
-    return f'<h2>{heading}</h2>' + ''.join(rows)
+def workshop_month_label(month, language):
+    day = date.fromisoformat(month + '-01')
+    if language == 'en':
+        return day.strftime('%B %Y')
+    return f'{day.year} 年 {day.month} 月'
+
+def workshop_session_html(session, language, as_of):
+    past = date.fromisoformat(session['date']) < as_of
+    status = ('Past session' if past else 'Upcoming session') if language == 'en' else ('往期讨论' if past else '近期安排')
+    row = f'<section class="workshop-session"><p class="home-eyebrow">{status}</p><h3>{escape(session["title"][language])}</h3>'
+    speaker = session.get('speaker', {}).get(language, '')
+    affiliation = session.get('affiliation', {}).get(language, '')
+    day = date.fromisoformat(session['date'])
+    if language == 'en':
+        when = f'{day:%a}, {day:%b} {day.day}, {day.year}'
+    else:
+        when = f'{day.year} 年 {day.month} 月 {day.day} 日（周{"一二三四五六日"[day.weekday()]}）'
+    labels = ('Speaker', 'Date', 'Time', 'Location') if language == 'en' else ('主讲人', '日期', '时间', '地点')
+    values = (escape(speaker) + (', ' + escape(affiliation) if speaker and affiliation else ''),
+              f'<time datetime="{session["date"]}">{when}</time>',
+              escape(workshop_detail(session, 'time', language)),
+              escape(workshop_detail(session, 'location', language)))
+    row += '<dl class="workshop-details">' + ''.join(f'<dt>{label}</dt><dd>{value}</dd>' for label, value in zip(labels, values) if value) + '</dl>'
+    row += f'<p>{escape(session["summary"][language])}</p>'
+    if session.get('reading'):
+        row += f'<p class="workshop-meta">{escape(session["reading"][language])}</p>'
+    if session.get('registration') and not past:
+        if urlsplit(session['registration']).scheme != 'https':
+            raise ValueError('Registration link must use HTTPS: ' + session['id'])
+        label = 'Register ↗' if language == 'en' else '报名 ↗'
+        row += f'<p><a class="button" href="{escape(session["registration"])}" target="_blank" rel="noopener noreferrer">{label}</a></p>'
+    if session.get('questions'):
+        label = 'Discussion questions' if language == 'en' else '讨论问题'
+        row += '<details><summary>' + label + '</summary><ul>' + ''.join('<li>' + escape(question) + '</li>' for question in session['questions'][language]) + '</ul></details>'
+    return row + '</section>'
+
+def workshop_term_html(term, language, as_of):
+    sessions = sorted(term['sessions'], key=lambda item: item['date'])
+    html = f'<section class="workshop-term" id="workshops-{escape(term["id"], quote=True)}"><h2>{escape(term["label"][language])}</h2>'
+    if not sessions:
+        empty = 'Schedule forthcoming. Check back soon.' if language == 'en' else '日程即将公布，敬请关注。'
+        return html + f'<p class="workshop-empty">{empty}</p></section>'
+    months = {}
+    for session in sessions:
+        months.setdefault(session['date'][:7], []).append(session)
+    latest = max(months)
+    for month in sorted(months):
+        entries = months[month]
+        count = (f'{len(entries)} session' + ('' if len(entries) == 1 else 's')) if language == 'en' else f'{len(entries)} 场讨论'
+        opened = ' open' if month == latest else ''
+        html += f'<details class="workshop-month"{opened}><summary><span>{workshop_month_label(month, language)}</span> <span class="workshop-month-count">{count}</span></summary><div class="workshop-month-body">'
+        html += ''.join(workshop_session_html(session, language, as_of) for session in entries)
+        html += '</div></details>'
+    return html + '</section>'
+
+def workshops_html(workshops, language, as_of):
+    return ''.join(workshop_term_html(term, language, as_of) for term in workshops['terms'])
 
 def render(as_of):
     config, events, resources = read_json('site.json'), read_json('events.json'), read_json('resources.json')

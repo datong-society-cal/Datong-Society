@@ -13,8 +13,10 @@ or application process is required to operate the website.
   bilingual summaries, people, logistics, detail paragraphs, and captioned images.
   `scripts/event_archive.py` renders these with the recent programs on Public Events.
 - `content/resources.json`: curated bilingual resource names and HTTPS links.
-- `content/workshops.json`: dated discussion sessions, bilingual summaries, optional
-  speaker/affiliation/time/location/reading text, and expandable discussion questions.
+- `content/workshops.json`: workshop terms with bilingual labels, each containing
+  dated discussion sessions, bilingual summaries, optional speaker/affiliation/
+  time/location/reading text, and expandable discussion questions. Sessions are
+  grouped by month and rendered as collapsible panels under their term.
 - `content/site.json`: release date (`updated`) and optional analytics.
 - `content/zh.json`: shared translations and explicitly identified Chinese blocks.
 - `templates/hero.html`, `templates/footer.html`: shared identity and footer.
@@ -116,6 +118,11 @@ version and representative pages after release. Hand over the GitHub repository,
 OCF recovery access, and any separately owned analytics account together.
 
 Workshop speaker bylines use `Speaker: Name, Affiliation` (Chinese: `主讲人：姓名, 所属机构`). Store names and affiliations separately. Leave unconfirmed affiliations blank; do not infer departments, degrees, or titles. Times and locations appear on separate lines.
+
+Add terms to the `terms` array in `content/workshops.json`; each term needs a
+stable ID, bilingual label, and `sessions` array. An empty term (such as Spring
+2027 before its schedule is confirmed) renders a "Schedule forthcoming" note and
+automatically becomes a normal month-grouped schedule once sessions are added.
 
 Regular workshop sessions default to `7–9 PM` in `Seminar Room 341, East Asian Library`
 (`WORKSHOP_DEFAULTS` in `scripts/build_site.py`). Omit `time` and `location` for
