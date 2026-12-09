@@ -1,6 +1,14 @@
 {
   "terms": [
     {
+      "id": "2027-spring",
+      "label": {
+        "en": "Spring 2027",
+        "zh": "2027 年春季"
+      },
+      "sessions": []
+    },
+    {
       "id": "2026-fall",
       "label": {
         "en": "Fall 2026",
@@ -223,14 +231,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "2027-spring",
-      "label": {
-        "en": "Spring 2027",
-        "zh": "2027 年春季"
-      },
-      "sessions": []
     }
   ]
 }

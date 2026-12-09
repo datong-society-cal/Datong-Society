@@ -152,8 +152,8 @@
       "zh": "《异乡故人》新书分享会"
     },
     "speaker": {
-      "en": "Liu Zongkun (known online as 徒步的骑手), Independent Attorney, Writer, and YouTuber",
-      "zh": "刘宗坤（网名「徒步的骑手」）, 独立律师、作家、YouTuber"
+      "en": "Liu Zongkun, Independent Attorney, Writer, and YouTuber",
+      "zh": "刘宗坤, 独立律师、作家、YouTuber"
     },
     "location": {
       "en": "Seminar Room 341, East Asian Library · UC Berkeley",
@@ -166,6 +166,33 @@
     "hosts": {
       "en": "Datong Society × 1 Plus Institute",
       "zh": "大同学社 × 壹嘉人文学社"
+    }
+  },
+  {
+    "id": "2027-china-studies-symposium",
+    "category": "Symposium",
+    "start": "2027-01-27T00:00:00-08:00",
+    "tentative": true,
+    "all_day": true,
+    "title": {
+      "en": "Berkeley–Stanford China Studies Symposium",
+      "zh": "伯克利—斯坦福中国学研究论坛"
+    },
+    "subtitle": {
+      "en": "Philosophy, History, and Interdisciplinary Perspectives",
+      "zh": "哲学、历史与跨学科视野"
+    },
+    "location": {
+      "en": "Venue to be announced",
+      "zh": "地点待公布"
+    },
+    "hosts": {
+      "en": "Institute for Advanced Humanistic Studies, Peking University × C. V. Starr East Asian Library × Datong Society",
+      "zh": "北京大学高等人文研究院 × C. V. Starr 东亚图书馆 × 大同学社"
+    },
+    "description": {
+      "en": "A one-day symposium for the Berkeley and Stanford China studies communities. Faculty, visiting scholars, postdoctoral researchers, and doctoral students present current research in Chinese philosophy, history, archaeology, and the history of education. Two roundtables bring scholars and students together to discuss the state and future of China studies in North America and the meeting of AI and the humanities. Held in Chinese and English. The program and venue will be announced.",
+      "zh": "面向伯克利与斯坦福中国学研究共同体的一日论坛。教授、访问学者、博士后与博士生报告中国哲学、历史学、考古学、教育史等方向的在研成果；两场圆桌由学者与学生共同讨论北美中国学研究的现状与未来，以及人工智能与人文学科的交汇。会议语言为中英双语。议程与地点待公布。"
     }
   }
 ]

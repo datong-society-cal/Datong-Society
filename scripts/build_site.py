@@ -55,11 +55,15 @@ def event_end(event):
 
 def event_date(event, language):
     start = datetime.fromisoformat(event['start'])
+    tentative = event.get('tentative')
     if language == 'en':
-        return start.strftime('%A, %B ') + str(start.day) + start.strftime(', %Y')
-    return f'{start.year} 年 {start.month} 月 {start.day} 日，星期' + '一二三四五六日'[start.weekday()]
+        return start.strftime('%A, %B ') + str(start.day) + start.strftime(', %Y') + (' (tentative)' if tentative else '')
+    return f'{start.year} 年 {start.month} 月 {start.day} 日，星期' + '一二三四五六日'[start.weekday()] + ('（暂定）' if tentative else '')
 
 def event_time(event, language):
+    # An all-day event has no announced hours; nothing is printed for it.
+    if event.get('all_day'):
+        return ''
     start = datetime.fromisoformat(event['start'])
     end = datetime.fromisoformat(event['end']) if event.get('end') else None
     if language == 'zh':
@@ -99,7 +103,7 @@ def event_copy(event, language, upcoming):
         html += f'<p class="event-subtitle">{escape(event["subtitle"][language])}</p>'
     if event_people(event, language):
         html += f'<p class="event-people">{escape(event_people(event, language))}</p>'
-    html += f'<p class="event-logistics">{escape(event_time(event, language))}<br>{escape(event["location"][language])}</p>'
+    html += '<p class="event-logistics">' + '<br>'.join(escape(x) for x in (event_time(event, language), event['location'][language]) if x) + '</p>'
     html += f'<p class="event-desc">{escape(event["description"][language])}</p>'
     if event_hosts(event, language):
         html += f'<p class="event-hosts">{escape(event_hosts(event, language))}</p>'
@@ -213,7 +217,8 @@ def render(as_of):
     blocks = build_chinese.CONTENT['blocks']
     archive = read_json('event-archive.json')
     validate_archive(archive, ROOT)
-    public_records = list(archive)
+    # A record marked "public": false stays in the source but is left off the page.
+    public_records = [record for record in archive if record.get('public', True)]
     future = sorted([e for e in events if event_end(e).date() >= as_of], key=lambda e: e['start'])
     past = sorted([e for e in events if event_end(e).date() < as_of], key=lambda e: e['start'], reverse=True)
     for event in past:
@@ -223,7 +228,7 @@ def render(as_of):
             'time': {lang: event_time(event, lang) for lang in ('en', 'zh')},
             'people': {lang: ' · '.join(x for x in (event_people(event, lang), event_hosts(event, lang)) if x) for lang in ('en', 'zh')},
             'summary': event['description'],
-            'paragraphs': {lang: [event['description'][lang], event_time(event, lang) + ' · ' + event['location'][lang]] for lang in ('en', 'zh')},
+            'paragraphs': {lang: [event['description'][lang], ' · '.join(x for x in (event_time(event, lang), event['location'][lang]) if x)] for lang in ('en', 'zh')},
             'cover': event.get('poster', ''), 'cover_caption': {'en': 'Original event poster', 'zh': '原活动海报'},
             'gallery': event.get('gallery', []),
         })

@@ -570,6 +570,7 @@
   },
   {
     "id": "2025-perry-link",
+    "public": false,
     "date": "2025-01-24",
     "category": "Lecture",
     "title": {
@@ -577,8 +578,8 @@
       "zh": "与林培瑞对谈"
     },
     "summary": {
-      "en": "Perry Link joined Datong for a talk and discussion on authoritarianism, human nature, and possible responses.",
-      "zh": "林培瑞与大同学社围绕极权、人性与对策展开分享和讨论。"
+      "en": "Perry Link joined Datong for a talk, followed by questions and discussion.",
+      "zh": "林培瑞来到大同学社分享，并与同学问答、讨论。"
     },
     "paragraphs": {
       "en": [
@@ -596,6 +597,7 @@
   },
   {
     "id": "2024-jiang-xue-li-sipan",
+    "public": false,
     "date": "2024-04-27",
     "category": "Lecture",
     "title": {
@@ -622,6 +624,7 @@
   },
   {
     "id": "2024-wu-guoguang",
+    "public": false,
     "date": "2024-02-25",
     "category": "Lecture",
     "title": {

@@ -12,6 +12,7 @@ or application process is required to operate the website.
 - `content/event-archive.json`: individually dated historical public programs, with
   bilingual summaries, people, logistics, detail paragraphs, and captioned images.
   `scripts/event_archive.py` renders these with the recent programs on Public Events.
+  The page is a selection: a record with `"public": false` is kept in the file but not rendered.
 - `content/resources.json`: curated bilingual resource names and HTTPS links.
 - `content/workshops.json`: workshop terms with bilingual labels, each containing
   dated discussion sessions, bilingual summaries, optional speaker/affiliation/
@@ -119,7 +120,8 @@ OCF recovery access, and any separately owned analytics account together.
 
 Workshop speaker bylines use `Speaker: Name, Affiliation` (Chinese: `主讲人：姓名, 所属机构`). Store names and affiliations separately. Leave unconfirmed affiliations blank; do not infer departments, degrees, or titles. Times and locations appear on separate lines.
 
-Add terms to the `terms` array in `content/workshops.json`; each term needs a
+Add terms to the `terms` array in `content/workshops.json`, newest first (the page
+lists them in file order); each term needs a
 stable ID, bilingual label, and `sessions` array. An empty term (such as Spring
 2027 before its schedule is confirmed) renders a "Schedule forthcoming" note and
 automatically becomes a normal month-grouped schedule once sessions are added.
